@@ -1,0 +1,12 @@
+# 由 update_library.py 生成的词库索引，含第三方提示词原文，不随仓库分发
+assets/library.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# 系统与编辑器
+.DS_Store
+.idea/
+.vscode/
