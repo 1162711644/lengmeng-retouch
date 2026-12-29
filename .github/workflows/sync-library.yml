@@ -3,10 +3,10 @@ name: 同步提示词库索引
 on:
   workflow_dispatch:
   push:
+    paths-ignore:
+      - assets/library.json
+  pull_request:
     branches: [main]
-    paths:
-      - .github/workflows/sync-library.yml
-      - scripts/update_library.py
 
 permissions:
   contents: write
@@ -31,5 +31,6 @@ jobs:
             echo "library.json 无变化，无需提交"
           else
             git commit -m "chore: 开源并同步提示词库索引 assets/library.json"
-            git push
+            BRANCH="${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}"
+            git push origin "HEAD:$BRANCH"
           fi
