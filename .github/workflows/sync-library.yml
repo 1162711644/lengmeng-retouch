@@ -1,0 +1,33 @@
+name: 同步提示词库索引
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/sync-library.yml
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 从线上图鉴提取提示词库索引
+        run: python3 scripts/update_library.py --url https://ncn6nldsoooq.doubao.link/app/app_17m0f0mdz69
+
+      - name: 校验并提交 library.json
+        run: |
+          python3 -c "import json; d=json.load(open('assets/library.json')); assert d['count']>=900 and len(d['aux'])>0, '词库校验失败'; print('校验通过:', d['count'], '条')"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- assets/library.json; then
+            echo "library.json 无变化，无需提交"
+          else
+            git add assets/library.json
+            git commit -m "chore: 开源并同步提示词库索引 assets/library.json"
+            git push
+          fi

@@ -9,7 +9,7 @@ description: 冷檬修图——资深照片精修老师傅工作流。用户上�
 
 数据快照：冷檬修片提示词库 V26.3，共 1000 条 Look、16 条原片修复词、客片增强模块（自然/精修 × 6 类人物 × 7 类拍摄场景）。索引在 `assets/library.json`，检索与拼词用 `scripts/retouch.py`，更新索引见文末。
 
-> 若 `assets/library.json` 不存在（例如从 Git 仓库克隆，词库数据未随代码分发），先按文末「索引维护」运行 `update_library.py`，从你有权使用的图鉴 HTML 或已发布页面生成索引，再开始修图。
+> `assets/library.json` 已随仓库内置开源，克隆即用。若该文件缺失或需要同步最新线上图鉴，按文末「索引维护」运行 `update_library.py` 生成或更新索引。
 
 ## 工作流
 
@@ -100,7 +100,7 @@ python3 scripts/retouch.py prompt --id <look_id> \
 
 ## 索引维护
 
-用户要求“更新词库/同步线上版本”，或线上图鉴发布了新版本时：
+词库索引 `assets/library.json` 已内置在仓库中，日常使用无需重新生成。仅在用户要求“更新词库/同步线上版本”或线上图鉴发布了新版本时执行：
 
 ```bash
 # 线上页面是静态包时可直接拉取
@@ -110,4 +110,4 @@ python3 scripts/update_library.py --url https://ncn6nldsoooq.doubao.link/app/app
 python3 scripts/update_library.py --html /path/to/提示词库.html
 ```
 
-更新后核对输出为 1000 条左右且客片/修复模块数量非 0；脚本只依赖 Python 标准库。
+更新后核对输出为 1000 条左右且客片/修复模块数量非 0；脚本只依赖 Python 标准库。也可以在 GitHub 仓库的 Actions 页面手动运行「同步提示词库索引」工作流自动更新并提交。

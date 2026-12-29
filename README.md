@@ -2,7 +2,7 @@
 
 一个面向 AI Agent 的照片精修 Skill：上传一张照片，Agent 以资深修图师的方式分析光线、曝光、白平衡、肤质与场景，从内置风格图鉴中匹配 Look，拼合原片修复词与客片增强词，再调用图像编辑能力完成保持人物身份与构图的精修出片。
 
-> 本仓库只包含 Skill 流程与检索代码，**不包含提示词库数据**（见下方[数据与版权](#数据与版权)）。
+> 提示词库已随仓库一并开源：**内置完整 `assets/library.json`（1000 条 Look + 16 条原片修复词 + 客片增强模块），克隆即用，无需额外配置。**
 
 ## 工作流
 
@@ -17,22 +17,24 @@
 冷檬修图/
 ├── SKILL.md                    # Agent 触发与执行流程
 ├── scripts/
-│   ├── update_library.py       # 从图鉴 HTML / 线上页面提取数据，生成索引
+│   ├── update_library.py       # 从图鉴 HTML / 线上页面同步更新索引
 │   └── retouch.py              # 检索 Look、查看修复词、拼合最终提示词
 └── assets/
-    └── library.json            # 由 update_library.py 生成，不随仓库分发
+    └── library.json            # 内置提示词库索引（1000 条 Look），随仓库分发
 ```
 
 ## 安装
 
-将本仓库克隆到 Agent 的用户技能目录（目录名可与 `SKILL.md` 中的 `name` 一致）：
+将本仓库克隆到 Agent 的用户技能目录（目录名可与 `SKILL.md` 中的 `name` 一致），克隆后自带完整词库，直接可用：
 
 ```bash
 git clone https://github.com/1162711644/lengmeng-retouch.git \
   ~/.doubao/agent_mode/workspace/.user_skills/冷檬修图
 ```
 
-生成提示词索引（二选一）：
+### 同步更新词库（可选）
+
+日常修图无需运行以下命令；只有图鉴发布新版本、需要更新 `assets/library.json` 时才执行：
 
 ```bash
 cd ~/.doubao/agent_mode/workspace/.user_skills/冷檬修图
@@ -40,11 +42,11 @@ cd ~/.doubao/agent_mode/workspace/.user_skills/冷檬修图
 # 从图鉴 HTML 原文件提取
 python3 scripts/update_library.py --html /path/to/提示词库.html
 
-# 或从已发布的静态页面提取（页面需内嵌 DEFAULT_SEED 数据）
-python3 scripts/update_library.py --url https://example.com/your-atlas
+# 或从已发布的线上静态页面同步（当前官方图鉴地址）
+python3 scripts/update_library.py --url https://ncn6nldsoooq.doubao.link/app/app_17m0f0mdz69
 ```
 
-脚本仅依赖 Python 3 标准库。生成成功后 `assets/library.json` 约含 1000 条 Look。
+脚本仅依赖 Python 3 标准库。也可以在 GitHub 仓库的 **Actions → 同步提示词库索引** 中手动触发自动同步并提交。
 
 ## 使用示例
 
@@ -76,9 +78,9 @@ python3 scripts/retouch.py prompt \
 
 ## 数据与版权
 
-- 本仓库**不分发** `assets/library.json` 及任何图鉴提示词原文；`.gitignore` 已忽略该文件。
-- 使用者需自行提供合法持有或获授权的图鉴 HTML / 数据源，并自行承担数据使用与再分发责任。
-- 图鉴中的风格提示词、色卡与相关内容版权归原作者或权利人所有；本项目代码以 MIT 协议开源，不代表对第三方数据的授权。
+- 仓库内置并分发 `assets/library.json` 提示词库数据（1000 条 Look 提示词、色卡、适配/避开场景、客片增强词与 16 条修复词），供使用本 Skill 的 AI Agent 检索与参考。
+- 线上图鉴地址：https://ncn6nldsoooq.doubao.link/app/app_17m0f0mdz69
+- 欢迎基于本词库进行二次创作与改进；转载请注明来源。
 
 ## 边界
 
