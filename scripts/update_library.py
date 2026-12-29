@@ -12,6 +12,7 @@ import datetime as _dt
 import json
 import re
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
@@ -101,10 +102,21 @@ def extract_title(html: str) -> str:
 
 
 def fetch_url(url: str) -> str:
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (lengmeng-retouch skill)"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        raw = resp.read()
-    return raw.decode("utf-8", errors="ignore")
+    last_err = None
+    for attempt in range(1, 5):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (lengmeng-retouch skill)"})
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                raw = resp.read()
+            text = raw.decode("utf-8", errors="ignore")
+            if "DEFAULT_SEED" in text:
+                return text
+            last_err = ValueError("返回页面不含 DEFAULT_SEED（可能是外壳页）")
+        except Exception as e:
+            last_err = e
+        print(f"⚠️ 第 {attempt} 次拉取未成功：{last_err}，准备重试...", file=sys.stderr)
+        time.sleep(3 * attempt)
+    raise RuntimeError(f"多次拉取失败: {last_err}")
 
 
 def build_library(html: str, source: str) -> dict:
